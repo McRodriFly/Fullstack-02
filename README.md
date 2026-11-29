@@ -121,6 +121,7 @@ En [`docs/`](docs/):
 
 - Especificación de requisitos del software (ERS), versión 3.0.
 - Documentación de APIs e integración (Anexo 2), con el modelo de datos.
+- Diccionario de datos: columnas, tipos, índices, restricciones y datos iniciales de cada tabla.
 - Planilla de endpoints (Anexo 3).
 - Manual de usuario con capturas de pantalla (Anexo 4).
 - Evidencia de OpenAPI, con capturas de Swagger UI, y la especificación exportada ([`docs/openapi.json`](docs/openapi.json)).
