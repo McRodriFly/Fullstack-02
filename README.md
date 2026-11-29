@@ -100,7 +100,7 @@ npm ci
 npm test
 ```
 
-La ejecución espera `TOTAL: 233 SUCCESS` y falla si la cobertura global baja del 90 % o si la de un archivo crítico (sesión, cliente HTTP, contextos, guardia de rutas, validaciones y roles) baja del 100 %.
+La ejecución espera `TOTAL: 235 SUCCESS` y falla si la cobertura global baja del 90 % o si la de un archivo crítico (sesión, cliente HTTP, contextos, guardia de rutas, validaciones y roles) baja del 100 %.
 
 **Backend** (JUnit, Mockito, MockMvc y Testcontainers; requiere Docker en ejecución):
 
