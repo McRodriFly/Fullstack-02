@@ -41,7 +41,9 @@ body.admin-body {
 /* Efecto hover y estado activo (Rojo Audi) */
 .admin-sidebar .nav-link:hover,
 .admin-sidebar .nav-link.active {
-  color: #ffffff;
+  /* !important: la regla global .nav-link:hover de styles.css pinta el texto rojo
+     y lo dejaría invisible sobre el fondo rojo. */
+  color: #ffffff !important;
   background-color: var(--color-secundario);
   padding-left: 1.5rem; /* Pequeña animación hacia la derecha al pasar el mouse */
 }
