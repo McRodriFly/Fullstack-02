@@ -150,6 +150,12 @@ describe("Validador de checkout", () => {
     );
   });
 
+  it("con retiro en tienda no exige dirección ni ciudad; con despacho sí", () => {
+    const sinDireccion = { ...datosValidos, direccion: "", ciudad: "" };
+    expect(validarCheckout({ ...sinDireccion, entrega: "retiro" })).toEqual({});
+    expect(Object.keys(validarCheckout({ ...sinDireccion, entrega: "despacho" })).sort()).toEqual(["ciudad", "direccion"]);
+  });
+
   it("valida el formato MM/AA del vencimiento (valores límite)", () => {
     expect(validarCheckout({ ...datosValidos, vencimiento: "01/30" }).vencimiento).toBeUndefined();
     expect(validarCheckout({ ...datosValidos, vencimiento: "00/30" }).vencimiento).toBeDefined();

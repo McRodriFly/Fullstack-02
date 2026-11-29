@@ -82,11 +82,14 @@ export function validarCheckout(datos) {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(datos.correo)) {
     errores.correo = "Ingresa un correo válido.";
   }
-  if (!datos.direccion.trim()) {
-    errores.direccion = "La dirección de envío es obligatoria.";
-  }
-  if (!datos.ciudad.trim()) {
-    errores.ciudad = "La ciudad es obligatoria.";
+  // El retiro en tienda no usa dirección; solo el despacho la exige (igual que el backend).
+  if (datos.entrega !== "retiro") {
+    if (!datos.direccion.trim()) {
+      errores.direccion = "La dirección de envío es obligatoria.";
+    }
+    if (!datos.ciudad.trim()) {
+      errores.ciudad = "La ciudad es obligatoria.";
+    }
   }
   if (!/^\d{16}$/.test(datos.tarjeta.replace(/\s/g, ""))) {
     errores.tarjeta = "La tarjeta debe tener 16 dígitos.";

@@ -161,6 +161,29 @@ describe("Flujo de Checkout", () => {
     expect(enviado.tipoEntrega).toBe("RETIRO");
   });
 
+  it("con retiro en tienda oculta la dirección y no la exige", async () => {
+    guardarCarrito([gorra]);
+    let enviado;
+    simularBackend({
+      "POST /boletas": ({ cuerpo }) => {
+        enviado = cuerpo;
+        return respuestaJson(201, boleta({ tipoEntrega: "RETIRO" }));
+      },
+    });
+    renderFlujo();
+
+    fireEvent.change(document.getElementById("entrega"), { target: { value: "retiro" } });
+    expect(document.getElementById("direccion")).toBe(null);
+    expect(document.getElementById("ciudad")).toBe(null);
+    [["tarjeta", "4242 4242 4242 4242"], ["vencimiento", "12/28"], ["cvv", "123"]].forEach(([id, value]) => {
+      fireEvent.change(document.getElementById(id), { target: { value } });
+    });
+    fireEvent.click(screen.getByText("CONFIRMAR PAGO"));
+
+    expect(await screen.findByText("¡COMPRA EXITOSA!")).toBeTruthy();
+    expect(enviado).toEqual(jasmine.objectContaining({ tipoEntrega: "RETIRO", direccionEnvio: "", ciudad: "" }));
+  });
+
   it("mientras el backend registra la compra deshabilita el botón", async () => {
     guardarCarrito([gorra]);
     simularBackend({ "POST /boletas": () => new Promise(() => {}) });

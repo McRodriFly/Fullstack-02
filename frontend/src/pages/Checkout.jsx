@@ -130,24 +130,6 @@ export default function Checkout() {
             <div className="card border-0 shadow-sm p-4 mb-4">
               <h5 className="fw-bold mb-3">DIRECCIÓN Y ENTREGA</h5>
               <div className="row g-3">
-                <div className="col-12 col-md-8">
-                  <label className="form-label" htmlFor="direccion">Dirección</label>
-                  <input
-                    id="direccion" name="direccion" type="text"
-                    className={`form-control rounded-0 ${errores.direccion ? "is-invalid" : ""}`}
-                    value={datos.direccion} onChange={handleChange}
-                  />
-                  {errores.direccion && <div className="invalid-feedback">{errores.direccion}</div>}
-                </div>
-                <div className="col-12 col-md-4">
-                  <label className="form-label" htmlFor="ciudad">Ciudad</label>
-                  <input
-                    id="ciudad" name="ciudad" type="text"
-                    className={`form-control rounded-0 ${errores.ciudad ? "is-invalid" : ""}`}
-                    value={datos.ciudad} onChange={handleChange}
-                  />
-                  {errores.ciudad && <div className="invalid-feedback">{errores.ciudad}</div>}
-                </div>
                 <div className="col-12">
                   <label className="form-label" htmlFor="entrega">Opción de entrega</label>
                   <select
@@ -159,6 +141,29 @@ export default function Checkout() {
                     <option value="retiro">Retiro en tienda</option>
                   </select>
                 </div>
+                {/* La dirección solo se pide para el despacho; el retiro no la usa. */}
+                {datos.entrega === "despacho" && (
+                  <>
+                    <div className="col-12 col-md-8">
+                      <label className="form-label" htmlFor="direccion">Dirección</label>
+                      <input
+                        id="direccion" name="direccion" type="text"
+                        className={`form-control rounded-0 ${errores.direccion ? "is-invalid" : ""}`}
+                        value={datos.direccion} onChange={handleChange}
+                      />
+                      {errores.direccion && <div className="invalid-feedback">{errores.direccion}</div>}
+                    </div>
+                    <div className="col-12 col-md-4">
+                      <label className="form-label" htmlFor="ciudad">Ciudad</label>
+                      <input
+                        id="ciudad" name="ciudad" type="text"
+                        className={`form-control rounded-0 ${errores.ciudad ? "is-invalid" : ""}`}
+                        value={datos.ciudad} onChange={handleChange}
+                      />
+                      {errores.ciudad && <div className="invalid-feedback">{errores.ciudad}</div>}
+                    </div>
+                  </>
+                )}
               </div>
             </div>
 
