@@ -94,7 +94,25 @@ class JwtServiceTest {
     }
 
     @Test
+    void unTokenBienFirmadoPeroIncompletoSeRechaza() {
+        String sinCorreo = firmado("3", null, "ROLE_CLIENTE");
+        String sinRol = firmado("3", "cliente@gmail.com", null);
+        String idNoNumerico = firmado("abc", "cliente@gmail.com", "ROLE_CLIENTE");
+
+        assertThatThrownBy(() -> jwt.validarAcceso(sinCorreo))
+                .isInstanceOf(NoAutenticadoException.class)
+                .hasMessage("El token de sesión no es válido");
+        assertThatThrownBy(() -> jwt.validarAcceso(sinRol)).isInstanceOf(NoAutenticadoException.class);
+        assertThatThrownBy(() -> jwt.validarAcceso(idNoNumerico))
+                .isInstanceOf(NoAutenticadoException.class)
+                .hasCauseInstanceOf(NumberFormatException.class);
+    }
+
+    @Test
     void sinClaveOConUnaClaveCortaLaAplicacionNoArranca() {
+        assertThatThrownBy(() -> new JwtService(propiedades(null), Clock.systemUTC()))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("JWT_SECRET");
         assertThatThrownBy(() -> new JwtService(propiedades(""), Clock.systemUTC()))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("JWT_SECRET");
@@ -104,6 +122,21 @@ class JwtServiceTest {
                 .hasMessageContaining("32 bytes");
         assertThatThrownBy(() -> new JwtService(propiedades("cambiar"), Clock.systemUTC()))
                 .isInstanceOf(IllegalStateException.class);
+    }
+
+    /** Token de acceso firmado con la clave correcta y el emisor de la API, con los datos indicados. */
+    private static String firmado(String sujeto, String correo, String rol) {
+        var constructor = Jwts.builder()
+                .issuer("audi-f1-api").subject(sujeto).claim("tipo", "acceso")
+                .expiration(Date.from(AHORA.plusSeconds(60)))
+                .signWith(Keys.hmacShaKeyFor(Base64.getDecoder().decode(SECRETO)));
+        if (correo != null) {
+            constructor.claim("correo", correo);
+        }
+        if (rol != null) {
+            constructor.claim("rol", rol);
+        }
+        return constructor.compact();
     }
 
     private static JwtService servicioEn(Instant instante) {

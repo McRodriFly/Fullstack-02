@@ -128,6 +128,17 @@ class UsuarioServiceTest {
     }
 
     @Test
+    void elAdministradorPuedeEditarSusDatosSinCambiarSuRol() {
+        Usuario admin = usuario(ADMIN, "admin@duoc.cl", Rol.ROLE_ADMIN);
+        when(usuarioRepository.findById(ADMIN)).thenReturn(Optional.of(admin));
+
+        usuarioService.actualizar(ADMIN, new DatosUsuario("Administración", "admin@duoc.cl", null, Rol.ROLE_ADMIN), ADMIN);
+
+        assertThat(admin.getNombre()).isEqualTo("Administración");
+        assertThat(admin.getRol()).isEqualTo(Rol.ROLE_ADMIN);
+    }
+
+    @Test
     void noPermiteUsarElCorreoDeOtroUsuario() {
         when(usuarioRepository.findById(CLIENTE))
                 .thenReturn(Optional.of(usuario(CLIENTE, "cliente@gmail.com", Rol.ROLE_CLIENTE)));

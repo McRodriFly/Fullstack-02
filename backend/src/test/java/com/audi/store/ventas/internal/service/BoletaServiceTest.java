@@ -13,6 +13,7 @@ import static org.mockito.Mockito.when;
 import com.audi.store.catalogo.api.CatalogoApi;
 import com.audi.store.catalogo.api.ProductoResumen;
 import com.audi.store.catalogo.api.StockInsuficienteException;
+import com.audi.store.shared.error.RecursoNoEncontradoException;
 import com.audi.store.shared.error.SolicitudInvalidaException;
 import com.audi.store.usuarios.api.UsuariosApi;
 import com.audi.store.ventas.internal.domain.Boleta;
@@ -21,6 +22,7 @@ import com.audi.store.ventas.internal.domain.TipoEntrega;
 import com.audi.store.ventas.internal.repository.BoletaRepository;
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -142,6 +144,67 @@ class BoletaServiceTest {
 
         assertThat(boleta.getDireccionEnvio()).isNull();
         assertThat(boleta.getCiudad()).isNull();
+    }
+
+    @Test
+    void rechazaUnaListaDeItemsNula() {
+        DatosCompra sinItems = new DatosCompra(null, TipoEntrega.RETIRO, null, null, null);
+
+        assertThatThrownBy(() -> boletaService.crear(CLIENTE, sinItems))
+                .isInstanceOf(SolicitudInvalidaException.class)
+                .hasMessageContaining("vacío");
+    }
+
+    @Test
+    void rechazaUnItemSinProducto() {
+        assertThatThrownBy(() -> boletaService.crear(CLIENTE, retiro(null, item(null, 1))))
+                .isInstanceOf(SolicitudInvalidaException.class);
+    }
+
+    @Test
+    void unCuponEnBlancoSeTrataComoSinCupon() {
+        Boleta boleta = boletaService.crear(CLIENTE, retiro("   ", item(3L, 1)));
+
+        assertThat(boleta.getCuponCodigo()).isNull();
+        assertThat(boleta.getDescuento()).isEqualByComparingTo("0");
+        assertThat(boleta.getTotal()).isEqualByComparingTo("35000");
+    }
+
+    @Test
+    void exigeElTipoDeEntrega() {
+        DatosCompra sinEntrega = new DatosCompra(List.of(item(3L, 1)), null, null, null, null);
+
+        assertThatThrownBy(() -> boletaService.crear(CLIENTE, sinEntrega))
+                .isInstanceOf(SolicitudInvalidaException.class)
+                .hasMessageContaining("despacho o retiro");
+    }
+
+    @Test
+    void elDespachoGuardaDireccionYCiudadSinEspacios() {
+        DatosCompra datos = new DatosCompra(List.of(item(3L, 1)), TipoEntrega.DESPACHO, " Los Carrera 1250 ", " Concepción ", null);
+
+        Boleta boleta = boletaService.crear(CLIENTE, datos);
+
+        assertThat(boleta.getTipoEntrega()).isEqualTo(TipoEntrega.DESPACHO);
+        assertThat(boleta.getDireccionEnvio()).isEqualTo("Los Carrera 1250");
+        assertThat(boleta.getCiudad()).isEqualTo("Concepción");
+    }
+
+    @Test
+    void elDespachoSinDireccionSeRechaza() {
+        DatosCompra sinDireccion = new DatosCompra(List.of(item(3L, 1)), TipoEntrega.DESPACHO, null, "Santiago", null);
+
+        assertThatThrownBy(() -> boletaService.crear(CLIENTE, sinDireccion))
+                .isInstanceOf(SolicitudInvalidaException.class);
+    }
+
+    @Test
+    void obtenerUnaBoletaInexistenteLanzaNoEncontrado() {
+        when(boletaRepository.findById(99L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> boletaService.obtener(99L))
+                .isInstanceOf(RecursoNoEncontradoException.class)
+                .hasMessageContaining("99");
     }
 
     @Test

@@ -75,6 +75,8 @@ class ProductoServiceTest {
                 .isInstanceOf(SolicitudInvalidaException.class);
         assertThatThrownBy(() -> productoService.crear(datos("x", "100", "150", 1)))
                 .isInstanceOf(SolicitudInvalidaException.class);
+        assertThatThrownBy(() -> productoService.crear(datos("x", "100", "-5", 1)))
+                .isInstanceOf(SolicitudInvalidaException.class);
         assertThatThrownBy(() -> productoService.crear(datos("x", "100", null, -1)))
                 .isInstanceOf(SolicitudInvalidaException.class);
         verify(productoRepository, never()).save(any());
