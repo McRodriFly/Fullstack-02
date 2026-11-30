@@ -36,7 +36,7 @@ El detalle de las decisiones de diseño del backend está en [`backend/ARQUITECT
 | Backend | Java 21, Spring Boot 4.1, Spring Security, Spring Data JPA, Spring Modulith, Flyway, springdoc-openapi |
 | Base de datos | MySQL 8.4 (Docker Compose) |
 | Pruebas frontend | Jasmine, Karma, React Testing Library, Istanbul |
-| Pruebas backend | JUnit 5, Mockito, MockMvc, Testcontainers |
+| Pruebas backend | JUnit 5, Mockito, MockMvc, Testcontainers, JaCoCo |
 
 ## Requisitos
 
@@ -106,13 +106,13 @@ La ejecución espera `TOTAL: 235 SUCCESS` y falla si la cobertura global baja de
 
 ```bash
 cd backend
-./mvnw -B clean test
+./mvnw -B clean verify
 ```
 
-Son 148 pruebas, incluida una que verifica que la especificación OpenAPI documente todos los endpoints. Sin Docker se pueden ejecutar solo las que no usan base de datos:
+Son 167 pruebas, incluida una que verifica que la especificación OpenAPI documente todos los endpoints. JaCoCo mide la cobertura (100 % de ramas y 97,4 % de líneas); el informe queda en `target/site/jacoco/index.html` y la ejecución falla si las líneas o las ramas bajan del 90 %. Sin Docker se pueden ejecutar solo las que no usan base de datos:
 
 ```bash
-./mvnw -B clean test -Dtest="*ServiceTest,*ControllerTest,CuponTest,ModularidadTest"
+./mvnw -B clean test -Dtest="*ServiceTest,*ControllerTest,CuponTest,ModularidadTest,GlobalExceptionHandlerTest,OpenApiConfigTest,JwtAuthFilterTest"
 ```
 
 ## Documentación
