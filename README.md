@@ -126,7 +126,6 @@ En [`docs/`](docs/):
 - Manual de usuario con capturas de pantalla (Anexo 4).
 - Evidencia de OpenAPI, con capturas de Swagger UI, y la especificación exportada ([`docs/openapi.json`](docs/openapi.json)).
 - Informe de pruebas con Jasmine y Karma.
-- Guion de la presentación.
 
 ## Estructura del repositorio
 
